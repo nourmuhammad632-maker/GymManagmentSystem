@@ -1,6 +1,8 @@
 using GymManagmentSystem.Contexts;
+using GymManagmentSystem.ModelServices;
 using GymManagmentSystem.Repositeries;
 using GymManagmentSystem.Repsoitories.Contract;
+using GymManagmentSystem.Service.Contract;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagmentSystem
@@ -18,8 +20,9 @@ namespace GymManagmentSystem
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
                 
                 );
+           
             builder.Services.AddScoped<IMembershipRepository, MemberShipRepository>();
-
+            builder.Services.AddScoped<IPlanService, PlanService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

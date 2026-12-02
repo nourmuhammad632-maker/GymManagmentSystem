@@ -27,5 +27,19 @@ namespace GymManagmentSystem.Repositeries
         {
             return await _dbContext.Plans.FindAsync([id], ct);
         }
+
+        public  async Task<int> UpdatedAsync(CancellationToken ct)
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync();
+                    }
+            catch(DbUpdateException ex)
+            {
+                Console.WriteLine(ex);
+                return 0;
+
+            }
+        }
     }
 }
