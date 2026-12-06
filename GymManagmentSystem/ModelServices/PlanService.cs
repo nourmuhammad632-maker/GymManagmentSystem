@@ -1,7 +1,8 @@
 ﻿using GymManagmentSystem.Repositeries;
 using GymManagmentSystem.Repsoitories.Contract;
 using GymManagmentSystem.Service.Contract;
-using GymManagmentSystem.ViewModels;
+using GymManagmentSystem.ViewModels.NewFolder;
+using GymManagmentSystem.ViewModels.PlanViewModels;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace GymManagmentSystem.ModelServices
@@ -88,6 +89,8 @@ namespace GymManagmentSystem.ModelServices
                 var result = await _planRepository.UpdatedAsync(ct) > 0;
         return result; 
         }
+
+       
 
         #region Private Method
         private async Task<bool> HasCurrentMemberActiveAync(int planId,CancellationToken ct)

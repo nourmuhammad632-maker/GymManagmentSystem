@@ -3,7 +3,7 @@ using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositeries;
 using GymManagmentSystem.Repsoitories.Contract;
 using GymManagmentSystem.Service.Contract;
-using GymManagmentSystem.ViewModels;
+using GymManagmentSystem.ViewModels.NewFolder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;

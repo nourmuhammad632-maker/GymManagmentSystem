@@ -1,4 +1,5 @@
-﻿using GymManagmentSystem.ViewModels;
+﻿using GymManagmentSystem.ViewModels.NewFolder;
+using GymManagmentSystem.ViewModels.PlanViewModels;
 
 namespace GymManagmentSystem.Service.Contract
 {

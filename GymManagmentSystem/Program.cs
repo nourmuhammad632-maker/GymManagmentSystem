@@ -1,5 +1,6 @@
 using GymManagmentSystem.Contexts;
 using GymManagmentSystem.ModelServices;
+using GymManagmentSystem.Profiles;
 using GymManagmentSystem.Repositeries;
 using GymManagmentSystem.Repsoitories.Contract;
 using GymManagmentSystem.Service.Contract;
@@ -23,6 +24,10 @@ namespace GymManagmentSystem
            
             builder.Services.AddScoped<IMembershipRepository, MemberShipRepository>();
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper=>mapper.AddProfile(new MappingProfile()));
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -43,7 +48,7 @@ namespace GymManagmentSystem
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
-
+            app.UseStaticFiles();
             app.Run();
         }
     }
