@@ -11,12 +11,17 @@ namespace GymManagmentSystem.ModelServices
         // talk to repository ,and it depend on abstraction so in constructor it call the interface
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
+        private readonly IMembershipRepository _membershipRepository;
 
-        public MemberService(IMemberRepository memberRepository,IMapper mapper)
+        public MemberService(IMemberRepository memberRepository,IMapper mapper,IMembershipRepository membershipRepository)
         {
             _memberRepository = memberRepository;
             _mapper = mapper;
+            _membershipRepository = membershipRepository;
         }
+
+       
+
         public async Task<IEnumerable<MemberViewModel>> GetAllMemberAsync(CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllMembersAsync(ct);
@@ -52,5 +57,63 @@ namespace GymManagmentSystem.ModelServices
             //};
             return _mapper.Map<Member, MemberDetailsModel>(members);
         }
+
+
+        public async Task<bool> CreateMemberAsync(CreateViewModel model, CancellationToken ct = default)
+        {
+            //validate on age must be over 16
+            var isOldEnough = model.DateOfBirth <= DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-16);
+            
+            if (!isOldEnough)
+                return false;
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email))
+                return false;
+            if(await _memberRepository.AnyAsync(m=>m.Phone==model.Phone))
+                return false;
+
+            var member = _mapper.Map<Member>(model);
+            var result=await _memberRepository.AddAsync(member,ct);
+            return result > 0;
+
+
+        }
+
+        public async Task<UpdateMemberViewModel?> GetMemebrToUpdate(int id, CancellationToken ct = default)
+        {
+
+            var member = await _memberRepository.FirstOrDefault(m => m.Id == id,ct:ct);
+            if(member is  null) 
+                return null;
+            else
+                return
+                    _mapper.Map<UpdateMemberViewModel>(member);
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, tracking: true, ct);
+            if (member is null)
+                return false;
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id != id))
+                return false;
+            if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id))
+                return false;
+            _mapper.Map(model, member);
+
+            var result = await _memberRepository.UpdateMembersAsync(ct);
+            return (result > 0);
+        }
+
+        public async Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, tracking: true, ct);
+            if(member is null) return false;
+           
+            if (await _membershipRepository.AnyAsync(m => m.MemberId == id && m.EndDate > DateTime.Now, ct))
+            return false;
+
+            var result=await _memberRepository.DeleteMemberAsync(member,ct);
+            return result > 0;
+        } 
     }
 }
