@@ -24,7 +24,7 @@ namespace GymManagmentSystem.ModelServices
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMemberAsync(CancellationToken ct = default)
         {
-            var members = await _memberRepository.GetAllMembersAsync(ct);
+            var members = await _memberRepository.GetAllAsync(ct);
             //return members.Select(m => new MemberViewModel()
             //{
             //    Id = m.Id,
@@ -81,7 +81,7 @@ namespace GymManagmentSystem.ModelServices
         public async Task<UpdateMemberViewModel?> GetMemebrToUpdate(int id, CancellationToken ct = default)
         {
 
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id,ct:ct);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id,ct:ct);
             if(member is  null) 
                 return null;
             else
@@ -91,7 +91,7 @@ namespace GymManagmentSystem.ModelServices
 
         public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, tracking: true, ct);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, tracking: true, ct);
             if (member is null)
                 return false;
             if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id != id))
@@ -100,19 +100,19 @@ namespace GymManagmentSystem.ModelServices
                 return false;
             _mapper.Map(model, member);
 
-            var result = await _memberRepository.UpdateMembersAsync(ct);
+            var result = await _memberRepository.UpdateAsync(ct);
             return (result > 0);
         }
 
         public async Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, tracking: true, ct);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, tracking: true, ct);
             if(member is null) return false;
            
             if (await _membershipRepository.AnyAsync(m => m.MemberId == id && m.EndDate > DateTime.Now, ct))
             return false;
 
-            var result=await _memberRepository.DeleteMemberAsync(member,ct);
+            var result=await _memberRepository.DeleteAsync(member,ct);
             return result > 0;
         } 
     }

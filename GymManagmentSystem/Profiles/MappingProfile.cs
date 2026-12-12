@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using GymManagmentSystem.Entities;
+using GymManagmentSystem.ViewModels.MemberShipViewModels;
 using GymManagmentSystem.ViewModels.MemberViewModels;
 using GymManagmentSystem.ViewModels.TrainerViewModels;
 
@@ -11,6 +12,7 @@ namespace GymManagmentSystem.Profiles
         {
             MapMember();
             MapTrainer();
+            MapMembership();
 
         }
 
@@ -77,7 +79,9 @@ namespace GymManagmentSystem.Profiles
                 {
             //for index
                  CreateMap<Trainer, TrainerViewModel>()
-                .ForMember(dst => dst.Speciality, options => options.MapFrom(src => src.Specialites.ToString()));
+                .ForMember(dst => dst.Speciality, options => options.MapFrom(src => src.Specialites.ToString()))
+
+                .ForMember(dst => dst.Address, opt => opt.MapFrom(src =>$"{src.Adress.BuildingNumber}-{src.Adress.Street}-{src.Adress.City}"));
             //for details
 
             CreateMap<Trainer, TrainerDetailsViewModel>()
@@ -125,9 +129,17 @@ namespace GymManagmentSystem.Profiles
                 });
 
         }
-            #endregion
+        #endregion
 
+        #region Mapping For Membership 
+        private void MapMembership()
+        {
+            CreateMap<MemberShip, MemberShipViewModel>();//flatting
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
 
+        }
+        #endregion
 
     }
     }

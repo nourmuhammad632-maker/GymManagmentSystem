@@ -8,12 +8,17 @@ namespace GymManagmentSystem.ModelServices
 {
     public class TrainerService : ITrainerService
     {
-        private readonly ITrainerRepository _trainerRepository;
+        private readonly IGenericRepository<Trainer> _trainerRepository;
+
+        // private readonly ITrainerRepository _trainerRepository;
+        private readonly ISessionRepository _sessionRepository;
         private readonly IMapper _mapper;
 
-        public TrainerService(ITrainerRepository trainerRepository,IMapper mapper)
+        public TrainerService(IGenericRepository<Trainer> trainerRepository,ISessionRepository sessionRepository,IMapper mapper)
         {
+           
             _trainerRepository = trainerRepository;
+            _sessionRepository = sessionRepository;
             _mapper = mapper;
         }
         #region Index
@@ -30,7 +35,7 @@ namespace GymManagmentSystem.ModelServices
         #region Details
         public async Task<TrainerViewModel?> GetDetailsAsync(int id, CancellationToken ct = default)
         {
-            var trainers=await _trainerRepository.GetByIdAsync(id,ct);
+            var trainers=await _trainerRepository.FirstOrDefaultAsync(t=>t.Id==id,ct:ct);
 
             if (trainers is null) return null;
 
@@ -94,7 +99,8 @@ namespace GymManagmentSystem.ModelServices
             var trainer = await _trainerRepository.FirstOrDefaultAsync(t => t.Id == id, tracking: true, ct:ct);
             if (trainer is null) return false;
             //validation on It need session
-
+            if (await _sessionRepository.AnyAsync(s => s.TrainerId == id, ct))
+                return false;
 
             var result = await _trainerRepository.DeleteAsync(trainer, ct);
 

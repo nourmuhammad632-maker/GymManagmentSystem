@@ -29,9 +29,13 @@ namespace GymManagmentSystem
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddAutoMapper(mapper=>mapper.AddProfile(new MappingProfile()));
-            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            //builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
 
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+
             var app = builder.Build();
             await app.MigrateAndSeedAsync();
             // Configure the HTTP request pipeline.

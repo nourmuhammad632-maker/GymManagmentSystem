@@ -127,6 +127,7 @@ namespace GymManagmentSystem.Controllers
         // DELETE POST
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(
             int id,
             CancellationToken ct = default)
